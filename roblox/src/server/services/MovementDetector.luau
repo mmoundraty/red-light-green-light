@@ -1,0 +1,3 @@
+local MovementDetector = {}
+
+return MovementDetector
