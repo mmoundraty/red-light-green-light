@@ -1,3 +1,8 @@
-local GameState = {}
+local RoundState = {
+    Waiting = "Waiting",
+    GreenLight = "GreenLight",
+    RedLight = "RedLight",
+    Finished = "Finished",
+}
 
-return GameState
+return RoundState
