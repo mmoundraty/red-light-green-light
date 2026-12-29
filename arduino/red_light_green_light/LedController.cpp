@@ -3,13 +3,16 @@
 #include "Config.h"
 
 void setupLeds() {
-  // TODO Part 2
+  pinMode(GREEN_LED_PIN, OUTPUT);
+  pinMode(RED_LED_PIN, OUTPUT);
 }
 
 void showGreenLight() {
-  // TODO Part 2
+  digitalWrite(RED_LED_PIN, LOW);
+  digitalWrite(GREEN_LED_PIN, HIGH);
 }
 
 void showRedLight() {
-  // TODO Part 2
+  digitalWrite(GREEN_LED_PIN, LOW);
+  digitalWrite(RED_LED_PIN, HIGH);
 }

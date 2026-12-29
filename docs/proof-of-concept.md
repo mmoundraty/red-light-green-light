@@ -2,7 +2,7 @@
 
 In this assignment, you will make two physical LEDs follow a traffic light running in Roblox Studio.
 
-When you press **Play**, Studio prints `GREEN LIGHT` and the green LED turns on. Five seconds later it prints `RED LIGHT` and the yellow LED turns on instead. The cycle then repeats. The yellow LED stands in for a red one.
+When you press **Play**, Studio prints `GREEN LIGHT` and the green LED turns on. Five seconds later it prints `RED LIGHT` and the red LED turns on instead. The cycle then repeats. This guide always says "red LED", but the actual part is yellow because no red one was available.
 
 **Read each part completely before you start coding it.** Finish and test each part before moving on. If something breaks in Part 6, you will already know that every piece works by itself.
 
@@ -34,7 +34,7 @@ The same light state changes form as it travels:
 | HTTP request body | `{"state": "GreenLight"}` | `{"state": "RedLight"}` |
 | MQTT message | `GreenLight` | `RedLight` |
 | Serial command | `G` | `R` |
-| LED that is on | Green | Yellow |
+| LED that is on | Green | Red |
 
 ## Files
 
@@ -166,20 +166,20 @@ Turn on timestamps in the Output window's options to check the five-second gap.
 
 ### Wiring
 
-You need the Arduino Uno R3, a breadboard, one green LED, one yellow LED, **two 220 Ω resistors** (330 Ω also works), and jumper wires.
+You need the Arduino Uno R3, a breadboard, one green LED, one yellow LED (your red LED), **two 220 Ω resistors** (330 Ω also works), and jumper wires.
 
 **Unplug the USB cable before you wire anything.**
 
 ```text
 Arduino pin 8 ───[ 220 Ω ]─── long leg  GREEN LED   short leg ─── GND
-Arduino pin 9 ───[ 220 Ω ]─── long leg  YELLOW LED  short leg ─── GND
+Arduino pin 9 ───[ 220 Ω ]─── long leg  RED LED     short leg ─── GND
 ```
 
 1. Connect the Arduino's **GND** pin to the breadboard's `-` rail.
 2. Place each LED with its two legs in **different rows**.
 3. Connect each short leg to the `-` rail.
 4. Connect each long leg to one end of its own resistor.
-5. Connect the other end of the green LED's resistor to pin **8**, and the yellow LED's to pin **9**.
+5. Connect the other end of the green LED's resistor to pin **8**, and the red LED's to pin **9**.
 
 **Why the resistor?** An LED does not limit its own current. With about 2 V across the LED, a 220 Ω resistor leaves (5 V − 2 V) ÷ 220 Ω ≈ 14 mA, which is under the 20 mA recommended for an Uno pin. Without a resistor, you can damage the LED or the Arduino.
 
@@ -190,8 +190,8 @@ A 220 Ω resistor is usually striped red, red, brown (four bands) or red, red, b
 | Function | Requirement |
 |---|---|
 | `void setupLeds()` | Set both LED pins as outputs |
-| `void showGreenLight()` | Green on, yellow off |
-| `void showRedLight()` | Yellow on, green off |
+| `void showGreenLight()` | Green on, red off |
+| `void showRedLight()` | Red on, green off |
 
 Use the pin names from `Config.h`, not the numbers.
 
@@ -424,7 +424,7 @@ From another terminal, pretend to be Roblox:
 curl -i -X POST http://localhost:8080/light-state -H "Content-Type: application/json" -d '{"state": "RedLight"}'
 ```
 
-The result should include `204 No Content`, and the yellow LED should turn on.
+The result should include `204 No Content`, and the red LED should turn on.
 
 ### 5B: Roblox side
 
@@ -443,7 +443,7 @@ In `HardwareService.luau`:
 - A `400` response is not an error, so `pcall` still succeeds. Check the response's `Success` field.
 - `HttpService:JSONEncode()` turns a table into JSON.
 
-**Test:** in `Main.server.luau`, temporarily call `sendLightState` with `RoundState.RedLight` and print the result. Put it before the line that starts `RoundService`. Press **Play** with the broker, bridge, and server running. Studio should print `true`, and the yellow LED should turn on.
+**Test:** in `Main.server.luau`, temporarily call `sendLightState` with `RoundState.RedLight` and print the result. Put it before the line that starts `RoundService`. Press **Play** with the broker, bridge, and server running. Studio should print `true`, and the red LED should turn on.
 
 Now stop the Python server and press **Play** again. You should see a warning and `false`, and the lights should still print. Then remove the temporary code.
 
@@ -482,7 +482,7 @@ Connect Rojo in Studio and press **Play**.
 | Studio | `GREEN LIGHT`, then `RED LIGHT` five seconds later |
 | HTTP server | `"POST /light-state HTTP/1.1" 204 -` for each change |
 | Serial bridge | `GreenLight -> G`, then `RedLight -> R` |
-| LEDs | Green, then yellow |
+| LEDs | Green, then red |
 
 Press `Ctrl+C` in each terminal to stop.
 

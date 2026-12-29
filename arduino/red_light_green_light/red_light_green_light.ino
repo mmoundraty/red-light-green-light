@@ -2,11 +2,14 @@
 #include "LedController.h"
 
 void setup() {
-  // TODO Part 2: prepare the LEDs.
+  setupLeds();
   // TODO Part 3: start serial communication.
 }
 
 void loop() {
-  // TODO Part 2: alternate the LEDs to test your wiring.
+  showGreenLight();
+  delay(1000);
+  showRedLight();
+  delay(1000);
   // TODO Part 3: replace the Part 2 test with code that reads serial commands.
 }

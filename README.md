@@ -14,15 +14,15 @@ The physical LEDs reflect the state of the round, connecting the virtual gamepla
 |---|---|
 | Waiting | All LEDs off |
 | GreenLight | Green LED on |
-| RedLight | Yellow LED on |
-| Finished | Green and yellow LEDs turn off immediately; any active victory flash completes |
+| RedLight | Red LED on |
+| Finished | Green and red LEDs turn off immediately; any active victory flash completes |
 
 | Player Event | Hardware Behavior |
 |---|---|
 | Player wins | Both white LEDs briefly flash while the current traffic light remains active; another win restarts the flash |
 | Player eliminated | No change |
 
-A yellow LED substitutes for a red LED due to current hardware availability.
+The red LED is physically a yellow one due to current hardware availability.
 
 ## Project Objectives
 
@@ -188,7 +188,7 @@ The Roblox implementation follows a lightweight, framework-free service-controll
 
 - Arduino Uno R3
 - One green LED
-- One yellow LED
+- One yellow LED (used as the red LED)
 - Two white LEDs
 - Four current-limiting resistors
 - Breadboard
