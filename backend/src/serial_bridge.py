@@ -1,6 +1,7 @@
 """Forward light states from the MQTT broker to the Arduino over USB serial."""
 
 import sys
+import time
 
 import paho.mqtt.client as mqtt
 import serial
@@ -10,17 +11,27 @@ from src import config
 
 def open_port() -> serial.Serial:
     """Open the configured serial port and wait for the Arduino to be ready."""
-    raise NotImplementedError("Part 3: open_port")
+    ser = serial.Serial(config.SERIAL_PORT, config.BAUD_RATE)
+    time.sleep(2)
+    return ser
 
 
 def command_for(light_state: str) -> bytes:
     """Return the serial command for light_state. Raise ValueError if it is unknown."""
-    raise NotImplementedError("Part 3: command_for")
+    if (light_state == config.GREEN_LIGHT):
+        return b"G"
+    elif (light_state == config.RED_LIGHT):
+        return b"R"
+    else:
+        raise ValueError
 
 
 def send_light_state(port: serial.Serial, light_state: str) -> None:
     """Send the command for light_state to the Arduino."""
-    raise NotImplementedError("Part 3: send_light_state")
+    command = command_for(light_state) #Note: This returns bytes
+    port.write(command)
+    port.flush()
+    print(f"{light_state} -> {command.decode}") #Turns byte into normal text
 
 
 def on_connect(client, userdata, flags, reason_code, properties) -> None:

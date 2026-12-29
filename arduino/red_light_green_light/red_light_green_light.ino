@@ -3,13 +3,17 @@
 
 void setup() {
   setupLeds();
-  // TODO Part 3: start serial communication.
+  Serial.begin(BAUD_RATE);
 }
 
 void loop() {
-  showGreenLight();
-  delay(1000);
-  showRedLight();
-  delay(1000);
-  // TODO Part 3: replace the Part 2 test with code that reads serial commands.
+  if (Serial.available() > 0) {
+    char command = Serial.read();
+    if (command == GREEN_LIGHT_COMMAND) {
+      showGreenLight();
+    }
+    else if (command == RED_LIGHT_COMMAND) {
+      showRedLight();
+    }
+  }
 }
