@@ -9,12 +9,15 @@ from src import config
 
 def create_client() -> mqtt.Client:
     """Return a client that is connected to the broker and running in the background."""
-    raise NotImplementedError("Part 4: create_client")
+    client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2)
+    client.connect(config.MQTT_HOST, config.MQTT_PORT)
+    client.loop_start()
+    return client
 
 
 def publish_light_state(client: mqtt.Client, light_state: str) -> mqtt.MQTTMessageInfo:
     """Publish light_state to the configured topic and return the publish result."""
-    raise NotImplementedError("Part 4: publish_light_state")
+    return client.publish(config.MQTT_TOPIC, light_state)
 
 
 def main() -> None:

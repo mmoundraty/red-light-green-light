@@ -28,21 +28,24 @@ def command_for(light_state: str) -> bytes:
 
 def send_light_state(port: serial.Serial, light_state: str) -> None:
     """Send the command for light_state to the Arduino."""
-    command = command_for(light_state) #Note: This returns bytes
+    command = command_for(light_state) #This returns bytes
     port.write(command)
     port.flush()
-    print(f"{light_state} -> {command.decode}") #Turns byte into normal text
+    print(f"{light_state} -> {command.decode()}") #Turns byte into normal text
 
 
 def on_connect(client, userdata, flags, reason_code, properties) -> None:
     """Subscribe to the light state topic. Runs each time the client connects."""
-    raise NotImplementedError("Part 4: on_connect")
+    client.subscribe(config.MQTT_TOPIC)
 
 
 def on_message(client, userdata, message) -> None:
     """Forward a received light state. userdata is the open serial port."""
-    raise NotImplementedError("Part 4: on_message")
-
+    light_state = message.payload.decode()
+    try:
+        send_light_state(userdata, light_state)
+    except ValueError:
+        print(f"Unknown light state: {light_state}")
 
 def run_bridge(port: serial.Serial) -> None:
     client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, userdata=port)
