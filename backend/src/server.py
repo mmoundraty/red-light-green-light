@@ -9,13 +9,38 @@ from src import config, mqtt_publisher
 
 def parse_light_state(body: bytes) -> Optional[str]:
     """Return the light state in a JSON request body, or None if it is invalid."""
-    raise NotImplementedError("Part 5: parse_light_state")
-
+    try:
+        data = json.loads(body)
+    except ValueError:
+        return None
+    if not isinstance(data, dict):
+        return None
+    light_state = data.get("state")
+    if (light_state == config.GREEN_LIGHT):
+        return config.GREEN_LIGHT
+    elif (light_state == config.RED_LIGHT):
+        return config.RED_LIGHT
+    else:
+        return None
 
 class LightStateHandler(BaseHTTPRequestHandler):
     def do_POST(self) -> None:
         """Publish a valid light state using self.server.mqtt_client."""
-        raise NotImplementedError("Part 5: do_POST")
+        length = int(self.headers["Content-Length"])
+        read_output = self.rfile.read(length)
+        if (self.path != config.LIGHT_STATE_PATH):
+            self.send_response(404)
+            self.end_headers()
+            return
+        result = parse_light_state(read_output)
+        if (result is None):
+            self.send_response(400)
+            self.end_headers()
+            return 
+        else:
+            mqtt_publisher.publish_light_state(self.server.mqtt_client, result)
+            self.send_response(204)
+            self.end_headers()
 
 
 def create_server(mqtt_client, port: int = config.HTTP_PORT) -> HTTPServer:
