@@ -1,4 +1,4 @@
-# Proof of Concept: Roblox to Arduino
+# Assignment 1: Roblox to Arduino
 
 In this assignment, you will make two physical LEDs follow a traffic light running in Roblox Studio.
 

@@ -1,6 +1,6 @@
 # Learning Roadmap
 
-This document explains the finished proof of concept: what every part does, why it exists, and the small details that are easy to miss.
+This document explains what you built in [Assignment 1](assignment-1.md): what every part does, why it exists, and the small details that are easy to miss.
 
 You don't need to read it in one sitting. Sections 1 and 2 give you the whole picture. After that, use it as a reference.
 
@@ -276,7 +276,7 @@ A `400` is a successful conversation with an unhappy answer, so `pcall` still sa
 ### Limits to remember
 
 - **Allow HTTP Requests** must be on in Experience Settings.
-- Use `localhost` in `BackendUrl`, not `127.0.0.1`. The proof of concept guide lists the error Roblox gives for it.
+- Use `localhost` in `BackendUrl`, not `127.0.0.1`. Assignment 1 lists the error Roblox gives for it.
 - Each game server can send 500 ordinary HTTP requests per minute. You send 12.
 - It only works in Studio. A published game runs on Roblox's computers, where `localhost` means *their* machine, not yours.
 
@@ -769,15 +769,15 @@ Check in this order. The problem is just after the last place that looks right.
 
 ## 16. Known gaps
 
-The proof of concept works, but it isn't perfect. None of these affect normal use. They make good small exercises.
+What you built works, but it isn't perfect. None of these affect normal use. They make good small exercises.
 
 1. **A message that isn't text can stop the bridge.** `.decode()` is outside the `try` in `on_message`, so bytes such as `b"\xff"` raise an error that isn't caught. *How could you move it, and what would you print?*
 2. **A request without `Content-Length` gets no reply.** `int(None)` raises an error. The server survives, but the sender gets nothing back. *Which status code would fit?*
 3. **`raise ValueError` has no message.** Adding one would make errors easier to understand.
 4. **The LED can be wrong at startup.** If the bridge starts in the middle of a light, both LEDs stay off until the next change. *Look up MQTT "retained messages".*
-5. **The LED stays on after the game stops**, because nothing tells it to turn off. The README plans for all LEDs to be off while waiting.
+5. **The LED stays on after the game stops**, because nothing tells it to turn off. The README plans for both LEDs to be off while waiting and during the countdown.
 
-Parts of the README describe the **planned** game, not what exists today. There is no `PlayerState.luau` yet, no white LEDs, and no movement detection. It also still says the backend, broker and firmware aren't implemented, and its roadmap checkboxes need updating.
+Parts of the README describe the **planned** game, not what exists today. There is no `PlayerState.luau` yet, no blinking LEDs, and no movement detection. It also still says the backend, broker and firmware aren't implemented, and its roadmap checkboxes need updating.
 
 ---
 
@@ -837,21 +837,19 @@ The broker only listens on `127.0.0.1`, so only programs on your own computer ca
 
 ## 18. What to learn and build next
 
-Each step builds on the one before. The questions are there for you to think about first.
+[Assignment 2](assignment-2.md) turns the traffic light into a single-player game. It has the full instructions, hints and tests for each part:
 
-| Step | Build | New things to learn | Think about |
-|---|---|---|---|
-| 1 | Movement detection | Players, characters, positions, server loops | How can the server tell someone moved? How much movement is fair, when a player needs a moment to stop? |
-| 2 | Player states | Tables with one entry per player, joining and leaving | What happens to a player's entry when they leave? |
-| 3 | Finish line and winning | Touch events or position checks | Can someone win twice? |
-| 4 | Full round | Using `Waiting` and `Finished` | When does a round end? |
-| 5 | White LED victory flash | `millis()`, a new command letter, new pins | How do you flash without `delay()`, so commands still get through? |
-| 6 | UI | RemoteEvents, client scripts | Which side decides the light, and which only shows it? |
-| 7 | Arena, animation, sound | Building, R6 animation, audio | |
+| Part | Build | New things to learn |
+|---|---|---|
+| 1 | Movement detection | Players, characters, positions, server loops |
+| 2 | Win and lose | Keeping track of a value that changes, touch events |
+| 3 | The full round | Breaking a program into stages |
+| 4 | LED effects | `millis()`, adding messages to a working system |
+| 5 | UI | RemoteEvents, client scripts |
+| 6 | Look and sound | Building, R6 animation, audio |
+| 7 | Finish up | Polishing and presenting a project |
 
-For step 5, follow the path in section 2 and list every file that needs to change. If you can do that, you understand this project.
-
-Roblox adds and replaces features often, so check the [Creator Docs](https://create.roblox.com/docs) before you start each step.
+After Part 3 you have a complete, playable game.
 
 ---
 
@@ -880,4 +878,4 @@ Roblox adds and replaces features often, so check the [Creator Docs](https://cre
 | **Topic** | The name MQTT messages are sent to |
 | **Virtual environment** | A private copy of Python for one project |
 
-For the step-by-step build instructions, see the [proof of concept guide](proof-of-concept.md).
+For step-by-step instructions, see [Assignment 1](assignment-1.md) and [Assignment 2](assignment-2.md).

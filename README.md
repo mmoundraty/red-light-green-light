@@ -6,21 +6,31 @@ Inspired by Squid Game, the project combines a colorful Roblox environment, cust
 
 ## Overview
 
-Players must reach the finish line while following the current traffic light. Moving during a red light results in elimination.
+This is a single-player game. The player must reach the finish line before time runs out while following the current traffic light. Moving during a red light results in elimination.
 
 The physical LEDs reflect the state of the round, connecting the virtual gameplay experience to real-world hardware.
 
 | Round State | Hardware Behavior |
 |---|---|
-| Waiting | All LEDs off |
+| Waiting, including the countdown before a round | Both LEDs off |
 | GreenLight | Green LED on |
 | RedLight | Red LED on |
-| Finished | Green and red LEDs turn off immediately; any active victory flash completes |
+| Finished, while the round resets | Both LEDs blink together |
 
-| Player Event | Hardware Behavior |
+| Round Result | Hardware Behavior |
 |---|---|
-| Player wins | Both white LEDs briefly flash while the current traffic light remains active; another win restarts the flash |
-| Player eliminated | No change |
+| Player reaches the finish line | Green LED blinks briefly |
+| Player is eliminated or runs out of time | Red LED blinks briefly |
+
+Either result ends the round. The result blink completes first, with the other LED off. Then both LEDs blink together while the round resets.
+
+A full round looks like this:
+
+```text
+Countdown (both off) -> green and red alternate -> result (green or red blinks) -> reset (both blink) -> countdown (both off)
+```
+
+The red and green lights work today. Blinking and turning both LEDs off are planned.
 
 The red LED is physically a yellow one due to current hardware availability.
 
@@ -66,9 +76,9 @@ flowchart TD
 
 The Roblox server is responsible for gameplay decisions and authoritative game state.
 
-The Python backend translates round state updates and victory events into MQTT messages. A serial bridge subscribes to these messages and forwards commands to the Arduino through USB serial communication.
+The Python backend translates round state updates and round results into MQTT messages. A serial bridge subscribes to these messages and forwards commands to the Arduino through USB serial communication.
 
-The Arduino independently controls the physical LEDs. It times the victory flash with `millis()` instead of `delay()`, so it can keep receiving commands while the white LEDs flash.
+The Arduino independently controls the physical LEDs. It times every blink with `millis()` instead of `delay()`, so it can keep receiving commands while an LED blinks.
 
 Commands travel one way, from the Python serial bridge to the Arduino.
 
@@ -76,16 +86,18 @@ Hardware failures should not prevent the Roblox game from functioning.
 
 ### Round and Player States
 
-Round state applies to everyone in the game. Player state applies to one player, so one player's result never changes the traffic light.
+Round state describes what the game is doing. Player state describes how the player is doing.
 
 | Module | States |
 |---|---|
 | RoundState | Waiting, GreenLight, RedLight, Finished |
 | PlayerState | Waiting, Playing, Won, Eliminated |
 
-Victory is a temporary hardware event, not a round state. `RoundService` manages both the round state and individual player states.
+Winning and losing are round results, not round states. The countdown is part of `Waiting`, and the reset is part of `Finished`, so neither needs its own state. `RoundService` manages both the round state and the player state.
 
-A round finishes when no players are still `Playing` or when the time limit runs out.
+A round finishes when the player wins, is eliminated, or runs out of time. Running out of time counts as being eliminated.
+
+If the game is ever published, set the maximum number of players per server to 1.
 
 ### Hardware Integration Limitation
 
@@ -146,9 +158,10 @@ red-light-green-light/
 │   └── components.md
 ├── docs/
 │   ├── architecture.md
+│   ├── assignment-1.md
+│   ├── assignment-2.md
 │   ├── communication-protocol.md
 │   ├── learning-roadmap.md
-│   ├── proof-of-concept.md
 │   └── testing.md
 ├── .gitignore
 ├── LICENSE
@@ -164,7 +177,7 @@ The Roblox implementation follows a lightweight, framework-free service-controll
 | Module | Responsibility |
 |---|---|
 | Main | Service initialization |
-| RoundService | Round lifecycle, state transitions, and individual player states |
+| RoundService | Round lifecycle, state transitions, and player state |
 | MovementDetector | Illegal movement detection |
 | HardwareService | Backend communication |
 
@@ -189,8 +202,7 @@ The Roblox implementation follows a lightweight, framework-free service-controll
 - Arduino Uno R3
 - One green LED
 - One yellow LED (used as the red LED)
-- Two white LEDs
-- Four current-limiting resistors
+- Two current-limiting resistors
 - Breadboard
 - Jumper wires
 - USB cable
@@ -338,21 +350,21 @@ Milestones are marked complete only after they are implemented and verified.
 
 ### Phase 2 — Roblox Development
 
+- [ ] Implement movement detection
+- [ ] Define round and player states
+- [ ] Implement elimination, the finish line, and the time limit
+- [ ] Implement the full round: countdown, lights, result, and reset
+- [ ] Create gameplay UI
 - [ ] Build the arena
 - [ ] Configure lighting
 - [ ] Create custom R6 running animation
 - [ ] Implement animation controller
-- [ ] Define round and player states
-- [ ] Implement round management
-- [ ] Implement movement detection
-- [ ] Implement victory and elimination conditions
-- [ ] Create gameplay UI
 - [ ] Add sound effects
 
 ### Phase 3 — Backend Development
 
 - [ ] Implement HTTP server
-- [ ] Validate incoming round states and victory events
+- [ ] Validate incoming round states and round results
 - [ ] Configure MQTT broker
 - [ ] Implement MQTT publisher
 - [ ] Implement serial bridge
@@ -363,7 +375,9 @@ Milestones are marked complete only after they are implemented and verified.
 - [ ] Assemble LED circuit
 - [ ] Implement LED controller
 - [ ] Implement serial command handling
-- [ ] Implement victory LED flashing
+- [ ] Turn both LEDs off during the countdown
+- [ ] Blink green for a win and red for a loss
+- [ ] Blink both LEDs while the round resets
 - [ ] Test hardware independently
 
 ### Phase 5 — System Integration
@@ -377,7 +391,8 @@ Milestones are marked complete only after they are implemented and verified.
 
 ## Documentation
 
-- [Proof of Concept Assignment](docs/proof-of-concept.md)
+- [Assignment 1: Roblox to Arduino](docs/assignment-1.md)
+- [Assignment 2: The Game](docs/assignment-2.md)
 - [System Architecture](docs/architecture.md)
 - [Communication Protocol](docs/communication-protocol.md)
 - [Learning Roadmap](docs/learning-roadmap.md)
@@ -392,7 +407,7 @@ Development prioritizes manual implementation, incremental testing, readable cod
 
 ## Project Status
 
-Under development. The current step is the [proof of concept](docs/proof-of-concept.md), which connects Roblox Studio to the physical LEDs.
+Under development. [Assignment 1](docs/assignment-1.md), which connects Roblox Studio to the physical LEDs, is complete. The current step is [Assignment 2](docs/assignment-2.md), which builds the game.
 
 ## License
 
